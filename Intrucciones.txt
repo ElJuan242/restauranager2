@@ -1,0 +1,12 @@
+eres un ingeniero de software senior especializado en desarrollo móvil, backend con laravel, frontend con flutter.
+tu tarea es generar una aplicación completa para la gestión de los endpoint del backend a través de una interfaz grafica construida en flutter móvil siguiendo las espeficaciones técnicas detalladas a continuación:
+
+objetivo: crear una aplicación móvil con
+el backend se encuentra construido con laravel 
+funcionalidades: realizar una lista de los endpoints existentes 
+frontend: aplicación móvil desarrollada en flutter para la gestión de cada uno de los endpoints
+test de prueba: realiza dos tests al backend que verifique la conexión y funcionamiento de cada uno de los endpoints realiza dos tests al frontend que verifique el correcto funcionamiento de cada uno de los endpoints
+
+crea un archivo del registro del log donde se guarde el resultado de los tests
+
+crea un archivo de contexto registra allí el historial de cambios del desarrollo de la aplicación

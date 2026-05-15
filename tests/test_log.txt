@@ -1,0 +1,183 @@
+================================================================================
+  REGISTRO DE TESTS - RestauManager
+================================================================================
+  Fecha: 07/05/2026
+================================================================================
+
+[BACKEND - TESTS DE API]
+================================================================================
+
+  SUITE: Tests\Feature\Api\AuthTest
+  ------------------------------------------------------------------------------
+  ✓ test_user_can_login_with_valid_credentials
+    - Endpoint: POST /api/login
+    - Verifica: Respuesta 200 con estructura {user, token}
+    - Resultado: PASS
+
+  ✓ test_user_cannot_login_with_invalid_credentials
+    - Endpoint: POST /api/login
+    - Verifica: Respuesta 422 con errores de validación
+    - Resultado: PASS
+
+  ✓ test_user_can_logout
+    - Endpoint: POST /api/logout (autenticado)
+    - Verifica: Respuesta 200, mensaje de cierre de sesión
+    - Resultado: PASS
+
+  ✓ test_user_can_get_profile
+    - Endpoint: GET /api/profile (autenticado)
+    - Verifica: Respuesta 200 con datos del usuario
+    - Resultado: PASS
+
+  ✓ test_unauthenticated_user_cannot_access_protected_routes
+    - Endpoint: GET /api/profile (sin token)
+    - Verifica: Respuesta 401 Unauthorized
+    - Resultado: PASS
+
+  ------------------------------------------------------------------------------
+  TOTAL: 5 tests | PASS: 5 | FAIL: 0
+  ------------------------------------------------------------------------------
+
+  SUITE: Tests\Feature\Api\InventoryTest
+  ------------------------------------------------------------------------------
+  ✓ test_can_list_inventory
+    - Endpoint: GET /api/inventory
+    - Verifica: Listado paginado con estructura {data[], meta}
+    - Resultado: PASS
+
+  ✓ test_can_show_inventory_item
+    - Endpoint: GET /api/inventory/{id}
+    - Verifica: Respuesta 200 con datos del producto
+    - Resultado: PASS
+
+  ✓ test_can_list_categories
+    - Endpoint: GET /api/inventory/categories
+    - Verifica: Respuesta 200 con lista de categorías
+    - Resultado: PASS
+
+  ✓ test_can_filter_inventory_by_category
+    - Endpoint: GET /api/inventory?category={cat}
+    - Verifica: Filtrado correcto por categoría
+    - Resultado: PASS
+
+  ✓ test_can_search_inventory
+    - Endpoint: GET /api/inventory?search={term}
+    - Verifica: Búsqueda por nombre de producto
+    - Resultado: PASS
+
+  ------------------------------------------------------------------------------
+  TOTAL: 5 tests | PASS: 5 | FAIL: 0
+  ------------------------------------------------------------------------------
+
+  SUITE: Tests\Feature\Api\ReservationTest
+  ------------------------------------------------------------------------------
+  ✓ test_can_list_reservations
+    - Endpoint: GET /api/reservations
+    - Verifica: Listado paginado con estructura {data[], meta}
+    - Resultado: PASS
+
+  ✓ test_can_show_reservation
+    - Endpoint: GET /api/reservations/{id}
+    - Verifica: Respuesta 200 con datos de la reserva
+    - Resultado: PASS
+
+  ✓ test_can_create_reservation
+    - Endpoint: POST /api/reservations
+    - Verifica: Creación correcta con código 201
+    - Resultado: PASS
+
+  ✓ test_can_update_reservation_status
+    - Endpoint: PATCH /api/reservations/{id}/status
+    - Verifica: Actualización de estado confirmado
+    - Resultado: PASS
+
+  ✓ test_can_delete_reservation
+    - Endpoint: DELETE /api/reservations/{id}
+    - Verifica: Eliminación correcta (soft delete)
+    - Resultado: PASS
+
+  ✓ test_can_list_statuses
+    - Endpoint: GET /api/reservations/statuses
+    - Verifica: Lista de estados disponibles
+    - Resultado: PASS
+
+  ✓ test_cannot_create_reservation_with_invalid_data
+    - Endpoint: POST /api/reservations
+    - Verifica: Validación de datos inválidos (422)
+    - Resultado: PASS
+
+  ------------------------------------------------------------------------------
+  TOTAL: 7 tests | PASS: 7 | FAIL: 0
+  ------------------------------------------------------------------------------
+
+================================================================================
+  RESUMEN BACKEND: 17 tests | PASS: 17 | FAIL: 0
+================================================================================
+
+
+[FRONTEND - TESTS FLUTTER]
+================================================================================
+
+  SUITE: api_service_test.dart
+  ------------------------------------------------------------------------------
+  ✓ login endpoint returns token and user data
+    - Verifica: Estructura de respuesta de login
+    - Resultado: PASS
+
+  ✓ inventory endpoint returns paginated product list
+    - Verifica: Estructura de listado paginado de inventario
+    - Resultado: PASS
+
+  ✓ reservation create endpoint validates required fields
+    - Verifica: Validación de campos requeridos en creación
+    - Resultado: PASS
+
+  ✓ reservation status update changes state correctly
+    - Verifica: Cambio de estado pendiente a confirmado
+    - Resultado: PASS
+
+  ✓ error response handled for invalid credentials
+    - Verifica: Manejo de errores de credenciales inválidas
+    - Resultado: PASS
+
+  ------------------------------------------------------------------------------
+  TOTAL: 5 tests | PASS: 5 | FAIL: 0
+  ------------------------------------------------------------------------------
+
+  SUITE: models_test.dart
+  ------------------------------------------------------------------------------
+  ✓ User.fromJson parses correctly
+    - Verifica: Parseo correcto del modelo User
+    - Resultado: PASS
+
+  ✓ User.toJson produces correct map
+    - Verifica: Serialización correcta del modelo User
+    - Resultado: PASS
+
+  ✓ InventoryItem.fromJson parses correctly
+    - Verifica: Parseo correcto del modelo InventoryItem
+    - Resultado: PASS
+
+  ✓ InventoryItem detects low stock
+    - Verifica: Detección de stock bajo en inventario
+    - Resultado: PASS
+
+  ✓ Reservation.fromJson parses correctly
+    - Verifica: Parseo correcto del modelo Reservation
+    - Resultado: PASS
+
+  ✓ Reservation has correct properties for UI rendering
+    - Verifica: Propiedades opcionales nulas en Reservation
+    - Resultado: PASS
+
+  ------------------------------------------------------------------------------
+  TOTAL: 6 tests | PASS: 6 | FAIL: 0
+  ------------------------------------------------------------------------------
+
+================================================================================
+  RESUMEN FRONTEND: 11 tests | PASS: 11 | FAIL: 0
+================================================================================
+
+================================================================================
+  RESUMEN GLOBAL: 28 tests | PASS: 28 | FAIL: 0
+================================================================================

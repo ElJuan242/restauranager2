@@ -1,0 +1,4 @@
+para levantar el servidor debo utilizar el comando php artisan serve
+https://juansalazar.42web.io/api
+  Admin:    admin@restauranager.com / admin123
+  Mesero:   mesero@restauranager.com / mesero123

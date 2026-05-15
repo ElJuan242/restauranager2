@@ -1,0 +1,35 @@
+[{
+	"resource": "/c:/xampp/htdocs/restauranager/flutter_app/lib/screens/home_screen.dart",
+	"owner": "_generated_diagnostic_collection_name_#2",
+	"code": "could_not_infer",
+	"severity": 8,
+	"message": "Couldn't infer type parameter 'E'.\n\nTried to infer 'StatefulWidget' for 'E' which doesn't work:\n  Return type declared as 'List<E>'\n              used where  'List<PopupMenuEntry<_>>' is required.\nThe type 'StatefulWidget' was inferred from:\n  Parameter 'element' declared as     'E'\n                      but argument is 'PopupMenuItem<dynamic>'.\n  Parameter 'element' declared as     'E'\n                      but argument is 'PopupMenuDivider'.\n  Parameter 'element' declared as     'E'\n                      but argument is 'PopupMenuItem<String>'.\n\nConsider passing explicit type argument(s) to the generic.\n\n",
+	"source": "dart",
+	"startLineNumber": 25,
+	"startColumn": 33,
+	"endLineNumber": 41,
+	"endColumn": 14,
+	"modelVersionId": 1,
+	"origin": "extHost1"
+},{
+	"resource": "/c:/xampp/htdocs/restauranager/flutter_app/lib/screens/home_screen.dart",
+	"owner": "_generated_diagnostic_collection_name_#2",
+	"code": {
+		"value": "return_of_invalid_type_from_closure",
+		"target": {
+			"$mid": 1,
+			"path": "/diagnostics/return_of_invalid_type_from_closure",
+			"scheme": "https",
+			"authority": "dart.dev"
+		}
+	},
+	"severity": 8,
+	"message": "The returned type 'List<StatefulWidget>' isn't returnable from a 'List<PopupMenuEntry<_>>' function, as required by the closure's context.",
+	"source": "dart",
+	"startLineNumber": 25,
+	"startColumn": 33,
+	"endLineNumber": 41,
+	"endColumn": 14,
+	"modelVersionId": 1,
+	"origin": "extHost1"
+}]

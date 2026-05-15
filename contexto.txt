@@ -1,0 +1,375 @@
+===============================================================================
+  ARCHIVO DE CONTEXTO - RestauManager
+  Sistema de Gestión de Restaurante
+===============================================================================
+
+===============================================================================
+  1. DESCRIPCIÓN GENERAL
+===============================================================================
+
+RestauManager es un sistema completo de gestión de restaurante que permite
+administrar el inventario de productos y las reservas de clientes, con
+autenticación segura, panel de estadísticas y una aplicación móvil en Flutter.
+
+Tecnologías:
+  - Backend: PHP 8.2 + Laravel 12
+  - Base de datos: MySQL
+  - Frontend Web: Blade Templates + Bootstrap 5.3
+  - App Móvil: Flutter 3.41 + Dart 3.11
+  - Autenticación API: Laravel Sanctum
+
+===============================================================================
+  2. ESTRUCTURA DEL PROYECTO
+===============================================================================
+
+restauranager/
+├── app/
+│   ├── Http/Controllers/
+│   │   ├── AuthController.php           # Login/logout web
+│   │   ├── DashboardController.php      # Panel de estadísticas
+│   │   ├── InventoryController.php      # CRUD inventario (web)
+│   │   ├── ReservationController.php    # CRUD reservas (web)
+│   │   └── Api/
+│   │       ├── AuthController.php       # Login/logout/profile API
+│   │       ├── InventoryController.php  # API inventario
+│   │       └── ReservationController.php # API reservas
+│   ├── Http/Resources/
+│   │   ├── InventoryResource.php        # Resource para API inventario
+│   │   └── ReservationResource.php      # Resource para API reservas
+│   └── Models/
+│       ├── User.php                     # Usuario (admin/user)
+│       ├── Inventory.php                # Producto de inventario
+│       └── Reservation.php              # Reserva de cliente
+├── bootstrap/app.php                    # Configuración de Laravel
+├── config/
+├── database/
+│   ├── factories/
+│   │   ├── UserFactory.php
+│   │   ├── InventoryFactory.php
+│   │   └── ReservationFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 2025_01_01_000001_create_inventory_table.php
+│   │   ├── 2025_01_01_000002_create_reservations_table.php
+│   │   ├── 2026_04_30_000722_create_cache_table.php
+│   │   └── 2026_04_30_001603_create_personal_access_tokens_table.php
+│   └── seeders/
+│       └── DatabaseSeeder.php
+├── flutter_app/
+│   ├── lib/
+│   │   ├── main.dart                    # Punto de entrada
+│   │   ├── models/
+│   │   │   ├── user.dart                # Modelo User
+│   │   │   ├── inventory_item.dart      # Modelo InventoryItem
+│   │   │   └── reservation.dart         # Modelo Reservation
+│   │   ├── screens/
+│   │   │   ├── home_screen.dart         # Panel principal con módulos
+│   │   │   ├── login_screen.dart        # Inicio de sesión
+│   │   │   ├── inventory_list_screen.dart  # Listado de inventario
+│   │   │   ├── reservation_list_screen.dart # Listado de reservas
+│   │   │   └── reservation_form_screen.dart # Formulario crear reserva
+│   │   └── services/
+│   │       ├── api_service.dart         # Cliente HTTP para API REST
+│   │       └── auth_provider.dart       # Estado de autenticación (Provider)
+│   └── test/
+│       ├── api_service_test.dart        # Tests del API service
+│       └── models_test.dart             # Tests de modelos
+├── routes/
+│   ├── web.php                          # Rutas web
+│   └── api.php                          # Rutas API
+├── resources/views/                     # Vistas Blade
+│   ├── layouts/app.blade.php
+│   ├── auth/login.blade.php
+│   ├── dashboard/index.blade.php
+│   ├── inventory/
+│   └── reservations/
+├── tests/
+│   ├── TestCase.php                     # TestCase base con RefreshDatabase
+│   └── Feature/Api/
+│       ├── AuthTest.php                 # Tests de autenticación (5)
+│       ├── InventoryTest.php            # Tests de inventario (5)
+│       └── ReservationTest.php          # Tests de reservas (7)
+├── .env                                 # Configuración de entorno
+├── contexto.txt                         # Este archivo
+├── r.txt                                # Log de diagnóstico Dart
+└── README.md                            # Documentación
+
+===============================================================================
+  3. BASE DE DATOS
+===============================================================================
+
+3.1 Tabla: users
+  - id              BIGINT PRIMARY KEY
+  - name            VARCHAR(255)
+  - email           VARCHAR(255) UNIQUE
+  - email_verified_at TIMESTAMP NULLABLE
+  - password        VARCHAR(255)
+  - role            ENUM('admin', 'user') DEFAULT 'user'
+  - active          BOOLEAN DEFAULT true
+  - remember_token  VARCHAR(100)
+  - timestamps
+
+3.2 Tabla: inventory
+  - id              BIGINT PRIMARY KEY
+  - name            VARCHAR(100)
+  - description     TEXT NULLABLE
+  - category        VARCHAR(50) DEFAULT 'general'
+  - quantity        DECIMAL(10,2) DEFAULT 0
+  - unit            VARCHAR(30) DEFAULT 'unidades'
+  - price           DECIMAL(10,2) DEFAULT 0
+  - min_stock       DECIMAL(10,2) DEFAULT 0
+  - active          BOOLEAN DEFAULT true
+  - created_by      FOREIGN KEY -> users.id NULLABLE
+  - timestamps
+  - soft_deletes
+  Categorías: carnes, verduras, granos, bebidas, lácteos, aceites,
+              condimentos, insumos, general
+
+3.3 Tabla: reservations
+  - id              BIGINT PRIMARY KEY
+  - client_name     VARCHAR(100)
+  - client_phone    VARCHAR(20) NULLABLE
+  - client_email    VARCHAR(100) NULLABLE
+  - reservation_date DATETIME
+  - people_count    TINYINT UNSIGNED DEFAULT 1
+  - table_number    VARCHAR(10) NULLABLE
+  - status          ENUM('pending','confirmed','cancelled','completed')
+                    DEFAULT 'pending'
+  - notes           TEXT NULLABLE
+  - created_by      FOREIGN KEY -> users.id NULLABLE
+  - timestamps
+  - soft_deletes
+  INDEX: (reservation_date, status)
+
+===============================================================================
+  4. RUTAS Y ENDPOINTS
+===============================================================================
+
+4.1 Rutas Web (Blade)
+  GET/POST  /login                      -> AuthController
+  POST      /logout                     -> AuthController (auth)
+  GET       /dashboard                  -> DashboardController (auth)
+  GET/POST  /inventory                  -> InventoryController CRUD (auth)
+  GET/POST  /reservations               -> ReservationController CRUD (auth)
+  PATCH     /inventory/{id}/adjust-qty  -> Ajustar cantidad (auth)
+  PATCH     /reservations/{id}/status   -> Cambiar estado (auth)
+
+4.2 Endpoints API REST (11 endpoints)
+  POST      /api/login                  -> Inicio de sesión (público)
+  POST      /api/logout                 -> Cerrar sesión (auth:sanctum)
+  GET       /api/profile                -> Perfil del usuario (auth:sanctum)
+  GET       /api/inventory              -> Listar productos (auth:sanctum)
+  GET       /api/inventory/{id}         -> Ver producto (auth:sanctum)
+  GET       /api/inventory/categories   -> Listar categorías (auth:sanctum)
+  GET       /api/reservations           -> Listar reservas (auth:sanctum)
+  GET       /api/reservations/{id}      -> Ver reserva (auth:sanctum)
+  POST      /api/reservations           -> Crear reserva (auth:sanctum)
+  PATCH     /api/reservations/{id}/status -> Cambiar estado (auth:sanctum)
+  DELETE    /api/reservations/{id}      -> Eliminar reserva (auth:sanctum)
+  GET       /api/reservations/statuses  -> Listar estados (auth:sanctum)
+
+===============================================================================
+  5. MODELOS BACKEND
+===============================================================================
+
+5.1 User (app/Models/User.php)
+  - Fillable: name, email, password, role, active
+  - Hidden: password, remember_token
+  - Casts: password => hashed, active => boolean
+  - Traits: HasApiTokens, HasFactory, Notifiable
+  - Relaciones: hasMany Inventory (created_by), hasMany Reservation (created_by)
+  - Métodos: isAdmin()
+
+5.2 Inventory (app/Models/Inventory.php)
+  - Fillable: name, description, category, quantity, unit, price,
+              min_stock, active, created_by
+  - Casts: quantity/price/min_stock => decimal:2, active => boolean
+  - Traits: HasFactory, SoftDeletes
+  - Relaciones: belongsTo User (creator)
+  - Métodos: isLowStock(), getFormattedPriceAttribute(), getCategories()
+
+5.3 Reservation (app/Models/Reservation.php)
+  - Fillable: client_name, client_phone, client_email, reservation_date,
+              people_count, table_number, status, notes, created_by
+  - Casts: reservation_date => datetime, people_count => integer
+  - Traits: HasFactory, SoftDeletes
+  - Relaciones: belongsTo User (creator)
+  - Métodos/attributes: status_label, status_color, getStatuses()
+  - Scopes: upcoming(), today()
+
+===============================================================================
+  6. API RESOURCES
+===============================================================================
+
+6.1 InventoryResource
+  - id, name, description, category, quantity, unit, price, min_stock
+  - is_low_stock (calculado), active, created_by (cuando cargado), created_at
+
+6.2 ReservationResource
+  - id, client_name, client_phone, client_email, reservation_date
+  - people_count, table_number, status, status_label, status_color
+  - notes, created_by (cuando cargado), created_at, updated_at
+
+===============================================================================
+  7. APLICACIÓN MÓVIL FLUTTER
+===============================================================================
+
+7.1 Modelos
+  - User: id, name, email, role. fromJson() / toJson()
+  - InventoryItem: id, name, description, category, quantity, unit, price,
+                   minStock, isLowStock. fromJson()
+  - Reservation: id, clientName, clientPhone, clientEmail, reservationDate,
+                 peopleCount, tableNumber, status, statusLabel, notes. fromJson()
+
+7.2 Servicios
+  - ApiService:
+      * URL base: http://localhost:8000/api
+      * Almacena token en SharedPreferences
+      * Métodos: login, logout, getProfile, getInventory, getInventoryItem,
+                 getCategories, getReservations, getReservation,
+                 createReservation, updateReservationStatus, deleteReservation,
+                 getStatuses
+  - AuthProvider (ChangeNotifier):
+      * Maneja estado de autenticación con Provider
+      * tryAutoLogin, login, logout
+      * user, loading, error, isAuthenticated
+
+7.3 Pantallas
+  - LoginScreen: Formulario con email/contraseña, validación, loading state
+  - HomeScreen: Grid con tarjetas para Inventario y Reservas, menú de usuario
+  - InventoryListScreen: Búsqueda por texto, lista con scroll, chip stock bajo
+  - ReservationListScreen: Filtros por estado (chips), lista con ExpansionTile,
+                           acciones: confirmar/cancelar/completar
+  - ReservationFormScreen: Formulario completo con selectores de fecha/hora,
+                           dropdown de personas/mesa/estado
+
+7.4 Dependencias
+  - http: llamadas HTTP a la API
+  - provider: manejo de estado
+  - shared_preferences: persistencia del token
+  - intl: formateo de fechas
+
+===============================================================================
+  8. PRUEBAS
+===============================================================================
+
+8.1 Backend (PHPUnit - 17 tests)
+  AuthTest (5 tests):
+    - test_user_can_login_with_valid_credentials
+    - test_user_cannot_login_with_invalid_credentials
+    - test_user_can_logout
+    - test_user_can_get_profile
+    - test_unauthenticated_user_cannot_access_protected_routes
+
+  InventoryTest (5 tests):
+    - test_can_list_inventory
+    - test_can_show_inventory_item
+    - test_can_list_categories
+    - test_can_filter_inventory_by_category
+    - test_can_search_inventory
+
+  ReservationTest (7 tests):
+    - test_can_list_reservations
+    - test_can_show_reservation
+    - test_can_create_reservation
+    - test_can_update_reservation_status
+    - test_can_delete_reservation
+    - test_can_list_statuses
+    - test_cannot_create_reservation_with_invalid_data
+
+8.2 Frontend Flutter (11 tests)
+  api_service_test.dart (5 tests):
+    - Parseo de respuesta de login (token + user)
+    - Parseo de listado paginado de inventario (data + meta)
+    - Validación de campos requeridos en reservas
+    - Cambio de estado de reserva
+    - Manejo de errores de credenciales
+
+  models_test.dart (6 tests):
+    - User.fromJson parses correctly
+    - User.toJson produces correct map
+    - InventoryItem.fromJson parses correctly
+    - InventoryItem detects low stock
+    - Reservation.fromJson parses correctly
+    - Reservation has correct properties for UI rendering
+
+===============================================================================
+  9. DATOS DE EJEMPLO (Seeder)
+===============================================================================
+
+Usuarios:
+  - Admin:    admin@restauranager.com / admin123 (rol: admin)
+  - Mesero:   mesero@restauranager.com / mesero123 (rol: user)
+
+Inventario: 15 productos en categorías (carnes, verduras, granos, bebidas,
+            lácteos, aceites, condimentos, insumos)
+
+Reservas: 5 reservas de ejemplo con estados pending/confirmed/completed
+
+===============================================================================
+  10. CREDENCIALES
+===============================================================================
+
+  Admin:    admin@restauranager.com / admin123
+  Mesero:   mesero@restauranager.com / mesero123
+
+===============================================================================
+  11. HISTORIAL DE CAMBIOS
+===============================================================================
+
+[2026-05-07] Versión 1.0.0 - Configuración Inicial
+  - Creación del proyecto Laravel 12
+  - Configuración de base de datos MySQL
+  - Configuración de Sanctum para autenticación API
+  - Migraciones: users, inventory, reservations
+  - Modelos: User, Inventory, Reservation
+  - Seeders con datos de ejemplo
+
+[2026-05-07] Implementación de Autenticación
+  - AuthController (web) y Api\AuthController (API)
+  - Endpoints: POST /api/login, POST /api/logout, GET /api/profile
+  - Validación de credenciales y estado de cuenta
+  - Middleware auth:sanctum
+
+[2026-05-07] Implementación de Módulo Inventario
+  - InventoryController (web) y Api\InventoryController (API)
+  - Endpoints: GET /api/inventory, GET /api/inventory/{id},
+               GET /api/inventory/categories
+  - Filtros: búsqueda por nombre, categoría, stock bajo
+  - InventoryResource
+
+[2026-05-07] Implementación de Módulo Reservas
+  - ReservationController (web) y Api\ReservationController (API)
+  - Endpoints: GET/POST/PATCH/DELETE /api/reservations
+  - Filtros: búsqueda por cliente, estado, fecha
+  - ReservationResource
+
+[2026-05-07] Pruebas Unitarias Backend (PHPUnit)
+  - AuthTest (5), InventoryTest (5), ReservationTest (7)
+
+[2026-05-07] Aplicación Móvil Flutter
+  - Proyecto Flutter con modelos, servicios y 5 pantallas
+  - ApiService, AuthProvider (Provider)
+  - Dependencias: http, provider, shared_preferences, intl
+
+[2026-05-07] Pruebas Unitarias Frontend (Flutter)
+  - api_service_test (5), models_test (6)
+
+[2026-05-14] Correcciones de análisis Dart
+  - home_screen.dart: tipado explícito de lista PopupMenuEntry<dynamic>
+    para resolver inferencia de tipos con PopupMenuItem y PopupMenuDivider
+    (PopupMenuDivider extiende PopupMenuEntry<Never>)
+  - inventory_list_screen.dart: se agregó const Chip() y se eliminaron
+    const redundantes en elementos hijos (contexto const automático)
+  - Verificación: dart analyze pasa sin errores ni warnings
+
+===============================================================================
+  12. TOTALES
+===============================================================================
+
+  ENDPOINTS API REST:   11
+  TESTS BACKEND:        17
+  TESTS FRONTEND:       11
+  PANTALLAS FLUTTER:    5
+  TOTAL GENERAL:        28
+===============================================================================
