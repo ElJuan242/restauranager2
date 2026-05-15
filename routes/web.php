@@ -26,6 +26,8 @@ Route::middleware('auth')->group(function () {
 
     // Inventario
     Route::resource('inventory', InventoryController::class);
+    Route::patch('/inventory/{inventory}/adjust-quantity', [InventoryController::class, 'adjustQuantity'])
+        ->name('inventory.adjust-quantity');
 
     // Reservas
     Route::resource('reservations', ReservationController::class);

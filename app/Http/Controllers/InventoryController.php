@@ -93,6 +93,42 @@ class InventoryController extends Controller
             ->with('success', 'Producto actualizado correctamente.');
     }
 
+    public function adjustQuantity(Request $request, Inventory $inventory)
+    {
+        $validated = $request->validate([
+            'adjustment' => 'required|numeric',
+            'operation'  => 'required|in:add,subtract',
+        ]);
+
+        $quantity = $validated['adjustment'];
+        if ($validated['operation'] === 'subtract') {
+            $quantity = -$quantity;
+        }
+
+        $newQuantity = $inventory->quantity + $quantity;
+
+        if ($newQuantity < 0) {
+            return back()->with(
+                'error',
+                "No hay suficiente stock de \"{$inventory->name}\". "
+                    . "Cantidad actual: " . number_format($inventory->quantity, 2) . " "
+                    . rtrim($inventory->unit, 's') . "(s)."
+            );
+        }
+
+        $inventory->update(['quantity' => $newQuantity]);
+
+        $action = $validated['operation'] === 'add' ? 'agregada' : 'restada';
+
+        return redirect()->route('inventory.index')
+            ->with(
+                'success',
+                "Cantidad de \"{$inventory->name}\" ajustada: "
+                    . number_format($validated['adjustment'], 2) . " {$inventory->unit} ({$action}). "
+                    . "Nuevo stock: " . number_format($newQuantity, 2) . " {$inventory->unit}."
+            );
+    }
+
     public function destroy(Inventory $inventory)
     {
         $name = $inventory->name;

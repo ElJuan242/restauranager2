@@ -147,6 +147,15 @@
                                    class="btn btn-sm btn-outline-secondary" title="Ver">
                                     <i class="bi bi-eye"></i>
                                 </a>
+                                <button type="button" class="btn btn-sm btn-outline-success"
+                                        title="Ajustar cantidad"
+                                        data-bs-toggle="modal" data-bs-target="#adjustModal"
+                                        data-id="{{ $item->id }}"
+                                        data-name="{{ $item->name }}"
+                                        data-quantity="{{ $item->quantity }}"
+                                        data-unit="{{ $item->unit }}">
+                                    <i class="bi bi-plus-circle"></i><i class="bi bi-dash-circle"></i>
+                                </button>
                                 <a href="{{ route('inventory.edit', $item) }}"
                                    class="btn btn-sm btn-outline-gold" title="Editar">
                                     <i class="bi bi-pencil"></i>
@@ -174,3 +183,76 @@
     </div>
 </div>
 @endsection
+
+<!-- Modal Ajustar Cantidad -->
+<div class="modal fade" id="adjustModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="" id="adjustForm">
+                @csrf @method('PATCH')
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-slash-minus me-2 text-success"></i>Ajustar Cantidad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2" id="adjustProductName" style="font-weight:600;font-size:1.05rem;"></p>
+                    <p class="text-muted mb-3" style="font-size:.85rem;">
+                        Stock actual: <strong id="adjustCurrentQty"></strong>
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad a ajustar</label>
+                        <input type="number" name="adjustment" id="adjustAmount"
+                               class="form-control" step="0.01" min="0" required
+                               placeholder="0.00">
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="operation"
+                                   id="opAdd" value="add" checked>
+                            <label class="form-check-label text-success fw-500" for="opAdd">
+                                <i class="bi bi-plus-circle"></i> Agregar
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="operation"
+                                   id="opSubtract" value="subtract">
+                            <label class="form-check-label text-danger fw-500" for="opSubtract">
+                                <i class="bi bi-dash-circle"></i> Restar
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-lg me-1"></i>Aplicar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('adjustModal');
+    if (!modal) return;
+
+    modal.addEventListener('show.bs.modal', function (event) {
+        const btn = event.relatedTarget;
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const quantity = btn.getAttribute('data-quantity');
+        const unit = btn.getAttribute('data-unit');
+
+        document.getElementById('adjustProductName').textContent = name;
+        document.getElementById('adjustCurrentQty').textContent =
+            parseFloat(quantity).toLocaleString('es-CO', {minimumFractionDigits: 2}) + ' ' + unit;
+        document.getElementById('adjustAmount').value = '';
+        document.getElementById('adjustForm').action =
+            '{{ url('inventory') }}/' + id + '/adjust-quantity';
+    });
+});
+</script>
+@endpush
